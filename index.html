@@ -896,19 +896,28 @@
     }
   })();
 
-  // hero marquee — rotating artist names, each linking to their video; pauses on hover (CSS)
+  // hero marquee — rotating artist names, each opening their video in our own modal
+  // (not a new tab to YouTube); pauses on hover (CSS)
   (function(){
     var el = document.getElementById('heroMarquee');
     if (!el) return;
-    var firstByArtist = {};
+    var firstByVideo = {};
     VIDEOS.forEach(function(v){
-      if (!firstByArtist[v.artist]) firstByArtist[v.artist] = v.id;
+      if (!firstByVideo[v.artist]) firstByVideo[v.artist] = v;
     });
-    var artists = Object.keys(firstByArtist);
+    var artists = Object.keys(firstByVideo);
     var chunk = artists.map(function(a){
-      return '<a href="https://www.youtube.com/watch?v=' + firstByArtist[a] + '" target="_blank" rel="noopener">' + a + '</a>';
+      var v = firstByVideo[a];
+      var label = v.title + ' — ' + v.artist;
+      return '<a href="#" data-id="' + v.id + '" data-title="' + String(label).replace(/"/g, '&quot;') + '">' + a + '</a>';
     }).join('');
     el.innerHTML = chunk + chunk;
+    el.addEventListener('click', function(e){
+      var a = e.target.closest('a[data-id]');
+      if (!a) return;
+      e.preventDefault();
+      window.openVideoModal(a.getAttribute('data-id'), a.getAttribute('data-title'));
+    });
   })();
 
   // hero marquee — smooth JS-driven scroll with an eased brake on hover (instead of an instant CSS pause)
