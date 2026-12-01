@@ -613,15 +613,30 @@
   };
   var PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 
-  // hand-curated feature rows: one big cell + a stack of small ones beside it.
-  // "ratio" is the big:stack column-width split, chosen to equal the stack's own
-  // item count (3 items stacked at 1/4 width = same total height as a 3fr big cell),
-  // so every cell — big or stacked — stays a true, uncropped 16:9 with no leftover gap.
+  // hand-curated feature rows: each row is a left-to-right list of "groups" — a single
+  // big cell, or a vertical stack of small ones. a group's column-width share always
+  // equals the big cell's share divided by the stack's own item count (e.g. a 2-item
+  // stack at half the big cell's width), so the stack's combined height lines up with
+  // the big cell's height exactly — every cell, big or stacked, stays a true,
+  // uncropped 16:9 with no leftover gap.
   var FEATURED = [
-    { ratio:'2fr 1fr', big:'PoIyUHdw2wk', stack:['zvOIlyzB_Y0', '7g_qtzq3lt8'] },
-    { ratio:'3fr 1fr', big:'epxqKtutFFY', stack:['eLf5YT4RecI', 'MY9jM-NMuVM', 'N7HpkgmiHaw'] },
-    { ratio:'1fr 3fr', reversed:true, big:'-t3O5qBF0So', stack:['qshptDSg3lw', 'M0QaP5CXLz4', '54je1lS8edA'] },
-    { ratio:'3fr 1fr', big:'LpvZ1uqwOYA', stack:['4k26KDI9Vv4', '-LANmLKbv9c', 'bDaMzqaxJEw'] }
+    { ratio:'2fr 1fr', groups:[
+      {big:'PoIyUHdw2wk'},
+      {stack:['zvOIlyzB_Y0', '7g_qtzq3lt8']}
+    ] },
+    { ratio:'1fr 2fr 1fr', groups:[
+      {stack:['9vIr9JdMGnw', 'zOEMJciwP8w']},
+      {big:'epxqKtutFFY'},
+      {stack:['N7HpkgmiHaw', 'MY9jM-NMuVM']}
+    ] },
+    { ratio:'1fr 3fr', groups:[
+      {stack:['qshptDSg3lw', 'M0QaP5CXLz4', '9vIr9JdMGnw']},
+      {big:'-t3O5qBF0So'}
+    ] },
+    { ratio:'3fr 1fr', groups:[
+      {big:'LpvZ1uqwOYA'},
+      {stack:['4k26KDI9Vv4', '-LANmLKbv9c', 'bDaMzqaxJEw']}
+    ] }
   ];
 
   function esc(s){ return String(s).replace(/"/g, '&quot;'); }
@@ -654,14 +669,17 @@
     cellCounter = 0;
     var used = {};
     var rowsHTML = FEATURED.map(function(row){
-      used[row.big] = true;
-      var bigV = findVideo(row.big);
-      var stackHTML = '<div class="pf-stack">' + row.stack.map(function(id){
-        used[id] = true;
-        return cellHTML(findVideo(id));
-      }).join('') + '</div>';
-      var bigHTML = bigV ? cellHTML(bigV) : '';
-      var inner = row.reversed ? (stackHTML + bigHTML) : (bigHTML + stackHTML);
+      var inner = row.groups.map(function(g){
+        if (g.big){
+          used[g.big] = true;
+          var bigV = findVideo(g.big);
+          return bigV ? cellHTML(bigV) : '';
+        }
+        return '<div class="pf-stack">' + g.stack.map(function(id){
+          used[id] = true;
+          return cellHTML(findVideo(id));
+        }).join('') + '</div>';
+      }).join('');
       return '<div class="pf-feature-row" style="grid-template-columns:' + row.ratio + '">' + inner + '</div>';
     }).join('');
 
