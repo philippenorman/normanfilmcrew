@@ -20,6 +20,11 @@
   header p{margin:0;font-size:13px;color:var(--text-faint);line-height:1.5;max-width:720px}
   header ol{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--text-faint);line-height:1.7}
   header a{color:var(--accent)}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-faint)!important;
+    text-decoration:none;margin-bottom:12px;border:1px solid var(--line);padding:7px 12px;border-radius:7px;
+  }
+  .back-link:hover{color:var(--text)!important;border-color:var(--accent)}
 
   .wrap{padding:20px}
 
@@ -119,6 +124,7 @@
 <body>
 
 <header>
+  <a href="/" class="back-link">← Voltar ao site</a>
   <h1>Editor visual do Portfólio</h1>
   <p>Arraste os vídeos do catálogo (lá embaixo) para os espaços grandes ou pequenos. Para trocar um vídeo que já está num espaço, arraste outro por cima. Para mover de lugar, arraste o próprio vídeo já encaixado para outro espaço.</p>
   <ol>
