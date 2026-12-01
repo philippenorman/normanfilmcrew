@@ -695,6 +695,21 @@
   }
   render();
 
+  // the portfolio layout (which videos, how they're grouped into big/stack rows) also
+  // lives in portfolio-data.json, edited visually at /admin.html with no coding needed.
+  // this fetch overrides the embedded VIDEOS/FEATURED above with whatever's saved there;
+  // if the file is missing or fails to load, the embedded arrays above keep the site working.
+  fetch('portfolio-data.json', {cache:'no-store'}).then(function(r){
+    if (!r.ok) throw new Error('no portfolio-data.json');
+    return r.json();
+  }).then(function(data){
+    if (data && Array.isArray(data.videos) && Array.isArray(data.featured)){
+      VIDEOS = data.videos;
+      FEATURED = data.featured;
+      render();
+    }
+  }).catch(function(){ /* keep the embedded defaults already rendered above */ });
+
   // portfolio cells open a full-screen modal with a custom-controlled YouTube embed
   // (our own play/pause, progress, volume UI on top — native YouTube chrome is hidden).
   // Plain divs (not <a> links) on purpose: no navigation to intercept or fall back to.

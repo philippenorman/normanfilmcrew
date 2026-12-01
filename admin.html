@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor do Portfólio — Norman Film Crew</title>
+<style>
+  :root{
+    --bg:#0b0b0b; --panel:#141414; --line:#262626; --text:#f5f5f3; --text-faint:#8c8c8a;
+    --accent:#e3ae3f; --danger:#e35a4a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    padding-bottom:140px;
+  }
+  header{padding:22px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+  header h1{font-size:19px;margin:0 0 6px}
+  header p{margin:0;font-size:13px;color:var(--text-faint);line-height:1.5;max-width:720px}
+  header ol{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--text-faint);line-height:1.7}
+  header a{color:var(--accent)}
+
+  .wrap{padding:20px}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .tpl-btn{
+    font-size:12px;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    padding:9px 12px;border-radius:7px;cursor:pointer;font-family:monospace;
+  }
+  .tpl-btn:hover{border-color:var(--accent)}
+
+  .row-card{border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden;background:var(--panel)}
+  .row-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);background:#101010}
+  .row-head .lbl{font-size:11px;color:var(--text-faint);font-family:monospace;letter-spacing:.04em}
+  .row-actions{display:flex;gap:6px}
+  .row-actions button{
+    background:none;border:1px solid var(--line);color:var(--text-faint);border-radius:5px;
+    width:26px;height:26px;cursor:pointer;font-size:13px;
+  }
+  .row-actions button:hover{color:var(--text);border-color:var(--accent)}
+
+  .feature-row{display:grid;gap:3px;padding:3px}
+  .group{display:flex;flex-direction:column;gap:3px;position:relative}
+  .group-tools{display:flex;justify-content:center;gap:4px;padding:4px 0}
+  .group-tools button{
+    font-size:11px;background:#1b1b1b;border:1px solid var(--line);color:var(--text-faint);
+    border-radius:5px;padding:3px 8px;cursor:pointer;
+  }
+  .group-tools button:hover{color:var(--text);border-color:var(--accent)}
+
+  .slot{
+    position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#1a1a1a;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .slot.empty{border:1.5px dashed #333;color:#555;font-size:12px;font-family:monospace}
+  .slot.dragover{outline:2px solid var(--accent);outline-offset:-2px}
+  .slot img{width:100%;height:100%;object-fit:cover;display:block}
+  .slot .meta{
+    position:absolute;left:0;right:0;bottom:0;padding:6px 8px;
+    background:linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,0));
+    font-size:11px;line-height:1.3;
+  }
+  .slot .meta b{display:block;font-size:12px}
+  .slot .meta span{color:#bbb;font-size:10.5px}
+  .slot .clear{
+    position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;
+    background:rgba(0,0,0,.65);border:none;color:#fff;font-size:12px;cursor:pointer;z-index:2;
+  }
+  .slot[draggable="true"]{cursor:grab}
+
+  .catalog-bar{
+    position:fixed;left:0;right:0;bottom:0;background:#101010;border-top:1px solid var(--line);
+    padding:10px 14px;z-index:10;
+  }
+  .catalog-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+  .catalog-top .label{font-size:12px;color:var(--text-faint)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    font-size:12.5px;border-radius:7px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);
+    font-family:inherit;
+  }
+  .btn.primary{background:var(--accent);color:#141414;border-color:var(--accent);font-weight:600}
+  .btn.ghost{background:none;color:var(--text)}
+  .btn.add{background:none;color:var(--accent);border-color:var(--accent)}
+
+  .catalog-track{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .cat-card{
+    flex:0 0 auto;width:140px;border-radius:7px;overflow:hidden;background:#1a1a1a;
+    border:1px solid var(--line);cursor:grab;position:relative;
+  }
+  .cat-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+  .cat-card .t{padding:6px 7px;font-size:11px;line-height:1.3}
+  .cat-card .t b{display:block;font-size:11.5px}
+  .cat-card .t span{color:var(--text-faint);font-size:10px}
+  .cat-card .del{
+    position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;
+    background:rgba(0,0,0,.7);border:none;color:#fff;font-size:11px;cursor:pointer;
+  }
+
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:30}
+  .modal-bg.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(92vw,420px)}
+  .modal h3{margin:0 0 14px;font-size:15px}
+  .modal label{display:block;font-size:12px;color:var(--text-faint);margin:10px 0 4px}
+  .modal input,.modal select{
+    width:100%;background:#1a1a1a;border:1px solid var(--line);color:var(--text);
+    padding:8px 9px;border-radius:6px;font-size:13px;font-family:inherit;
+  }
+  .modal .mactions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .toast{
+    position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#1d1d1d;
+    border:1px solid var(--accent);color:var(--text);padding:9px 16px;border-radius:7px;font-size:12.5px;
+    z-index:40;opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Editor visual do Portfólio</h1>
+  <p>Arraste os vídeos do catálogo (lá embaixo) para os espaços grandes ou pequenos. Para trocar um vídeo que já está num espaço, arraste outro por cima. Para mover de lugar, arraste o próprio vídeo já encaixado para outro espaço.</p>
+  <ol>
+    <li>Arrume os vídeos como quiser aqui na tela.</li>
+    <li>Clique em <b>"Baixar arquivo atualizado"</b>.</li>
+    <li>Abra o <a href="https://github.com/philippenorman/normanfilmcrew/upload/main" target="_blank">link de upload do GitHub</a>, arraste o arquivo baixado (portfolio-data.json) lá dentro e clique em "Commit changes". O site atualiza sozinho em 1-2 minutos — sem precisar mexer em código.</li>
+  </ol>
+</header>
+
+<div class="wrap">
+  <div class="toolbar" id="toolbar"></div>
+  <div id="rows"></div>
+</div>
+
+<div class="catalog-bar">
+  <div class="catalog-top">
+    <span class="label">Catálogo — arraste para cima ↑</span>
+    <div class="actions">
+      <button class="btn add" id="addVideoBtn">+ novo vídeo</button>
+      <button class="btn ghost" id="copyBtn">Copiar JSON</button>
+      <button class="btn primary" id="downloadBtn">Baixar arquivo atualizado</button>
+    </div>
+  </div>
+  <div class="catalog-track" id="catalogTrack"></div>
+</div>
+
+<div class="modal-bg" id="addModalBg">
+  <div class="modal">
+    <h3>Novo vídeo</h3>
+    <label>Link ou ID do YouTube</label>
+    <input id="f_url" placeholder="https://www.youtube.com/watch?v=...">
+    <label>Título</label>
+    <input id="f_title" placeholder="Nome da música / DVD">
+    <label>Artista</label>
+    <input id="f_artist" placeholder="Nome do artista">
+    <label>Categoria</label>
+    <select id="f_cat">
+      <option>DVD</option>
+      <option>Videoclipe</option>
+      <option>Direção</option>
+      <option>Fotografia</option>
+    </select>
+    <div class="mactions">
+      <button class="btn ghost" id="cancelAdd">Cancelar</button>
+      <button class="btn primary" id="confirmAdd">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DEFAULT_DATA = {"videos": [{"id": "PoIyUHdw2wk", "title": "Legítima Defesa", "artist": "Eduardo Costa", "cat": "DVD", "tag": "DVD Eduardo Costa do Velho Testamento"}, {"id": "zvOIlyzB_Y0", "title": "Bye Bye Amor", "artist": "Malu Pacheco, Duda Paiva", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "N7HpkgmiHaw", "title": "Meu Erro", "artist": "Gabi Barbosa", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "7g_qtzq3lt8", "title": "Alvejante", "artist": "Willian e Wesley feat. Jéssica Rodrigues", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "epxqKtutFFY", "title": "Na Fazenda II — 100% Rural", "artist": "Eduardo Costa", "cat": "DVD", "tag": "DVD de carreira"}, {"id": "9vIr9JdMGnw", "title": "Ela Me Largou", "artist": "Marcelinho de Lima feat. Humberto e Ronaldo", "cat": "DVD", "tag": "DVD de carreira"}, {"id": "zOEMJciwP8w", "title": "Sapatilha 37", "artist": "Chama Chuva", "cat": "Videoclipe", "tag": "Videoclipe · DVD Chama Que Vira Forró"}, {"id": "MY9jM-NMuVM", "title": "Hoje à Noite", "artist": "Jéssica Rodrigues feat. Ju Marques", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "fGbV29cQII4", "title": "Seu Amor", "artist": "Duda Paiva feat. Melody", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "-t3O5qBF0So", "title": "Sertanejo de Alma Caipira", "artist": "Belote Sertanejo feat. Sérgio Reis", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "XzOOHsKjBu4", "title": "Madrugadas no Bico", "artist": "Relber e Allan", "cat": "DVD", "tag": "Ao vivo"}, {"id": "qshptDSg3lw", "title": "Você Foi Só +1", "artist": "Duda Paiva", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "eLf5YT4RecI", "title": "Você Vai Sentir Saudade / Ela Não Está Aqui", "artist": "Marcelinho de Lima", "cat": "DVD", "tag": "Ao vivo"}, {"id": "54je1lS8edA", "title": "Hater ou Fã", "artist": "Duda Paiva", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "4k26KDI9Vv4", "title": "Me Ajuda a Te Esquecer", "artist": "Eduardo Costa", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "-LANmLKbv9c", "title": "Sandrinha Pole Dance", "artist": "Marcelinho de Lima", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "bDaMzqaxJEw", "title": "Só Quis Brincar", "artist": "Bruna Lipiani", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "M0QaP5CXLz4", "title": "Coração Bandido", "artist": "Eduardo Costa", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "VvqhcczCwvw", "title": "Um Anjo / Toque de Mágica / O Amor Não Deixa", "artist": "Diogo e Hernani", "cat": "Direção", "tag": "Direção de DVD — Viva Agora Ep.2"}, {"id": "PFldYit9tFY", "title": "Stories (Rolê dos Meninos)", "artist": "Beto e Breno", "cat": "Direção", "tag": "Direção de DVD"}, {"id": "LpvZ1uqwOYA", "title": "Pense em Mim", "artist": "Léo Magalhães", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "xu0CVgF6cj8", "title": "Um Novo Cara", "artist": "Eduardo Costa", "cat": "Videoclipe", "tag": "Videoclipe"}, {"id": "WXrrQhzD4gI", "title": "Duvido Que Tem Coração", "artist": "Bruna Lipiani feat. Rick e Nogueira", "cat": "Direção", "tag": "Direção de clipe"}, {"id": "M77PGw4N9VA", "title": "Vontade Dividida", "artist": "Eduardo Costa & Ralf", "cat": "Direção", "tag": "Direção de projeto — Mitos"}, {"id": "VhYDubTlNmg", "title": "A Saudade É Uma Estrada Longa", "artist": "Eduardo Costa", "cat": "Direção", "tag": "Direção de DVD — Pantanal"}, {"id": "BfQVpET1UyE", "title": "Eu Sem Você Não Dá", "artist": "César Menotti & Fabiano feat. Ana Castela", "cat": "Fotografia", "tag": "Fotografia · dir. Alex Passos"}, {"id": "-llabWJioEQ", "title": "Estrelas no Quintal", "artist": "Diogo e Hernani", "cat": "Fotografia", "tag": "Fotografia · dir. Paula Mordente"}, {"id": "7ZE4OzUesQk", "title": "Mentes Tão Bem", "artist": "Icíar Díaz", "cat": "Direção", "tag": "Direção"}, {"id": "7G_Q16hmTHY", "title": "Doida pra Voltar", "artist": "Zannynho & Eduardo Costa", "cat": "Videoclipe", "tag": "Videoclipe"}], "featured": [{"ratio": "2fr 1fr", "groups": [{"big": "PoIyUHdw2wk"}, {"stack": ["zvOIlyzB_Y0", "7g_qtzq3lt8"]}]}, {"ratio": "1fr 2fr 1fr", "groups": [{"stack": ["9vIr9JdMGnw", "zOEMJciwP8w"]}, {"big": "epxqKtutFFY"}, {"stack": ["N7HpkgmiHaw", "MY9jM-NMuVM"]}]}, {"ratio": "1fr 3fr", "groups": [{"stack": ["qshptDSg3lw", "M0QaP5CXLz4", "9vIr9JdMGnw"]}, {"big": "-t3O5qBF0So"}]}, {"ratio": "3fr 1fr", "groups": [{"big": "LpvZ1uqwOYA"}, {"stack": ["4k26KDI9Vv4", "-LANmLKbv9c", "bDaMzqaxJEw"]}]}]};
+
+var state = null; // {videos:[], rows:[{groups:[{type:'big',videoId}|{type:'stack',slots:[id|null,...]}]}]}
+
+function byId(id){ return state.videos.find(function(v){ return v.id === id; }); }
+function esc(s){ return String(s).replace(/</g,'&lt;'); }
+function thumb(id){ return 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'; }
+
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+// ---------- load ----------
+function featuredToRows(featured){
+  return featured.map(function(row){
+    return { groups: row.groups.map(function(g){
+      if (g.big) return { type:'big', videoId: g.big };
+      return { type:'stack', slots: g.stack.slice() };
+    }) };
+  });
+}
+
+function init(data){
+  state = { videos: data.videos.slice(), rows: featuredToRows(data.featured) };
+  renderToolbar();
+  renderRows();
+  renderCatalog();
+}
+
+fetch('portfolio-data.json', {cache:'no-store'}).then(function(r){
+  if (!r.ok) throw 0; return r.json();
+}).then(function(d){
+  if (d && d.videos && d.featured) init(d); else init(DEFAULT_DATA);
+}).catch(function(){ init(DEFAULT_DATA); });
+
+// ---------- row templates ----------
+var TEMPLATES = [
+  { label:'Grande + Pilha(2)', groups:[{type:'big'},{type:'stack',n:2}] },
+  { label:'Grande + Pilha(3)', groups:[{type:'big'},{type:'stack',n:3}] },
+  { label:'Pilha(2) + Grande', groups:[{type:'stack',n:2},{type:'big'}] },
+  { label:'Pilha(3) + Grande', groups:[{type:'stack',n:3},{type:'big'}] },
+  { label:'Pilha(2) + Grande + Pilha(2)', groups:[{type:'stack',n:2},{type:'big'},{type:'stack',n:2}] },
+  { label:'Grande sozinho', groups:[{type:'big'}] }
+];
+
+function renderToolbar(){
+  var tb = document.getElementById('toolbar');
+  tb.innerHTML = '';
+  TEMPLATES.forEach(function(tpl){
+    var b = document.createElement('button');
+    b.className = 'tpl-btn';
+    b.textContent = '+ ' + tpl.label;
+    b.onclick = function(){
+      state.rows.push({ groups: tpl.groups.map(function(g){
+        return g.type === 'big' ? {type:'big', videoId:null} : {type:'stack', slots: new Array(g.n).fill(null)};
+      }) });
+      renderRows();
+    };
+    tb.appendChild(b);
+  });
+}
+
+// ---------- ratio helper (same math the live site uses: a stack's share is the
+// big group's share divided by its own slot count, so heights always line up) ----------
+var BASE = 12;
+function ratioFor(groups){
+  var hasBig = groups.some(function(g){ return g.type === 'big'; });
+  return groups.map(function(g){
+    if (g.type === 'big') return BASE + 'fr';
+    if (!hasBig) return '1fr';
+    var n = g.slots.length || 1;
+    return (BASE / n) + 'fr';
+  }).join(' ');
+}
+
+// ---------- rows ----------
+function renderRows(){
+  var wrap = document.getElementById('rows');
+  wrap.innerHTML = '';
+  state.rows.forEach(function(row, rIdx){
+    var card = document.createElement('div');
+    card.className = 'row-card';
+
+    var head = document.createElement('div');
+    head.className = 'row-head';
+    head.innerHTML = '<span class="lbl">LINHA ' + (rIdx+1) + '</span>';
+    var actions = document.createElement('div');
+    actions.className = 'row-actions';
+    actions.innerHTML =
+      '<button data-a="up" title="Mover para cima">↑</button>' +
+      '<button data-a="down" title="Mover para baixo">↓</button>' +
+      '<button data-a="del" title="Excluir linha">✕</button>';
+    actions.querySelector('[data-a=up]').onclick = function(){
+      if (rIdx>0){ var t=state.rows[rIdx-1]; state.rows[rIdx-1]=state.rows[rIdx]; state.rows[rIdx]=t; renderRows(); }
+    };
+    actions.querySelector('[data-a=down]').onclick = function(){
+      if (rIdx<state.rows.length-1){ var t=state.rows[rIdx+1]; state.rows[rIdx+1]=state.rows[rIdx]; state.rows[rIdx]=t; renderRows(); }
+    };
+    actions.querySelector('[data-a=del]').onclick = function(){
+      if (confirm('Excluir esta linha inteira?')){ state.rows.splice(rIdx,1); renderRows(); }
+    };
+    head.appendChild(actions);
+    card.appendChild(head);
+
+    var fr = document.createElement('div');
+    fr.className = 'feature-row';
+    fr.style.gridTemplateColumns = ratioFor(row.groups);
+
+    row.groups.forEach(function(g, gIdx){
+      var gEl = document.createElement('div');
+      gEl.className = 'group';
+
+      if (g.type === 'big'){
+        gEl.appendChild(makeSlot(g.videoId, rIdx, gIdx, null));
+      } else {
+        g.slots.forEach(function(vid, sIdx){
+          gEl.appendChild(makeSlot(vid, rIdx, gIdx, sIdx));
+        });
+        var tools = document.createElement('div');
+        tools.className = 'group-tools';
+        var addBtn = document.createElement('button');
+        addBtn.textContent = '+ espaço';
+        addBtn.onclick = function(){ g.slots.push(null); renderRows(); };
+        tools.appendChild(addBtn);
+        if (g.slots.length > 1){
+          var rmBtn = document.createElement('button');
+          rmBtn.textContent = '− espaço';
+          rmBtn.onclick = function(){ g.slots.pop(); renderRows(); };
+          tools.appendChild(rmBtn);
+        }
+        var delGroupBtn = document.createElement('button');
+        delGroupBtn.textContent = '✕ pilha';
+        delGroupBtn.onclick = function(){ row.groups.splice(gIdx,1); renderRows(); };
+        tools.appendChild(delGroupBtn);
+        gEl.appendChild(tools);
+      }
+      fr.appendChild(gEl);
+    });
+
+    card.appendChild(fr);
+    wrap.appendChild(card);
+  });
+}
+
+function makeSlot(videoId, rIdx, gIdx, sIdx){
+  var slot = document.createElement('div');
+  slot.className = 'slot' + (videoId ? '' : ' empty');
+  var v = videoId ? byId(videoId) : null;
+
+  if (v){
+    slot.draggable = true;
+    slot.innerHTML =
+      '<img src="' + thumb(v.id) + '" alt="">' +
+      '<div class="meta"><b>' + esc(v.title) + '</b><span>' + esc(v.artist) + '</span></div>' +
+      '<button class="clear" title="Esvaziar">✕</button>';
+    slot.querySelector('.clear').onclick = function(e){
+      e.stopPropagation();
+      setSlot(rIdx, gIdx, sIdx, null);
+    };
+    slot.addEventListener('dragstart', function(e){
+      e.dataTransfer.setData('text/plain', JSON.stringify({ from:'slot', rIdx:rIdx, gIdx:gIdx, sIdx:sIdx, videoId:v.id }));
+    });
+  } else {
+    slot.textContent = 'solte aqui';
+  }
+
+  slot.addEventListener('dragover', function(e){ e.preventDefault(); slot.classList.add('dragover'); });
+  slot.addEventListener('dragleave', function(){ slot.classList.remove('dragover'); });
+  slot.addEventListener('drop', function(e){
+    e.preventDefault();
+    slot.classList.remove('dragover');
+    var data;
+    try { data = JSON.parse(e.dataTransfer.getData('text/plain')); } catch(err){ return; }
+    if (data.from === 'catalog'){
+      setSlot(rIdx, gIdx, sIdx, data.videoId);
+    } else if (data.from === 'slot'){
+      // swap the two slots' contents
+      var a = getSlotValue(rIdx, gIdx, sIdx);
+      setSlot(rIdx, gIdx, sIdx, data.videoId);
+      setSlot(data.rIdx, data.gIdx, data.sIdx, a);
+    }
+  });
+
+  return slot;
+}
+
+function getSlotValue(rIdx, gIdx, sIdx){
+  var g = state.rows[rIdx].groups[gIdx];
+  return g.type === 'big' ? g.videoId : g.slots[sIdx];
+}
+function setSlot(rIdx, gIdx, sIdx, videoId){
+  var g = state.rows[rIdx].groups[gIdx];
+  if (g.type === 'big') g.videoId = videoId; else g.slots[sIdx] = videoId;
+  renderRows();
+}
+
+// ---------- catalog ----------
+function renderCatalog(){
+  var track = document.getElementById('catalogTrack');
+  track.innerHTML = '';
+  state.videos.forEach(function(v){
+    var card = document.createElement('div');
+    card.className = 'cat-card';
+    card.draggable = true;
+    card.innerHTML =
+      '<img src="' + thumb(v.id) + '" alt="">' +
+      '<div class="t"><b>' + esc(v.title) + '</b><span>' + esc(v.artist) + '</span></div>' +
+      '<button class="del" title="Remover do catálogo">✕</button>';
+    card.addEventListener('dragstart', function(e){
+      e.dataTransfer.setData('text/plain', JSON.stringify({ from:'catalog', videoId: v.id }));
+    });
+    card.querySelector('.del').onclick = function(e){
+      e.stopPropagation();
+      if (!confirm('Remover "' + v.title + '" do catálogo? Isso também tira ele de qualquer espaço onde estiver.')) return;
+      state.videos = state.videos.filter(function(x){ return x.id !== v.id; });
+      state.rows.forEach(function(row){
+        row.groups.forEach(function(g){
+          if (g.type === 'big' && g.videoId === v.id) g.videoId = null;
+          if (g.type === 'stack') g.slots = g.slots.map(function(id){ return id === v.id ? null : id; });
+        });
+      });
+      renderRows(); renderCatalog();
+    };
+    track.appendChild(card);
+  });
+}
+
+// ---------- add video modal ----------
+function ytId(input){
+  input = input.trim();
+  var m = input.match(/[?&]v=([^&]+)/) || input.match(/youtu\.be\/([^?&]+)/) || input.match(/shorts\/([^?&]+)/);
+  if (m) return m[1];
+  if (/^[\w-]{10,12}$/.test(input)) return input;
+  return null;
+}
+document.getElementById('addVideoBtn').onclick = function(){
+  document.getElementById('f_url').value = '';
+  document.getElementById('f_title').value = '';
+  document.getElementById('f_artist').value = '';
+  document.getElementById('addModalBg').classList.add('show');
+};
+document.getElementById('cancelAdd').onclick = function(){
+  document.getElementById('addModalBg').classList.remove('show');
+};
+document.getElementById('confirmAdd').onclick = function(){
+  var id = ytId(document.getElementById('f_url').value);
+  var title = document.getElementById('f_title').value.trim();
+  var artist = document.getElementById('f_artist').value.trim();
+  var cat = document.getElementById('f_cat').value;
+  if (!id){ alert('Não consegui identificar o ID do vídeo nesse link.'); return; }
+  if (!title){ alert('Coloque um título.'); return; }
+  state.videos.unshift({ id:id, title:title, artist:artist || '—', cat:cat, tag:cat });
+  renderCatalog();
+  document.getElementById('addModalBg').classList.remove('show');
+  toast('Vídeo adicionado ao catálogo');
+};
+
+// ---------- export ----------
+function buildFeatured(){
+  return state.rows.map(function(row){
+    var effective = row.groups.map(function(g){
+      if (g.type === 'big') return g.videoId ? { type:'big', id:g.videoId } : null;
+      var ids = g.slots.filter(Boolean);
+      return ids.length ? { type:'stack', ids:ids } : null;
+    }).filter(Boolean);
+    return effective;
+  }).filter(function(effective){ return effective.length > 0; })
+  .map(function(effective){
+    var hasBig = effective.some(function(g){ return g.type === 'big'; });
+    var ratio = effective.map(function(g){
+      if (g.type === 'big') return BASE + 'fr';
+      if (!hasBig) return '1fr';
+      return (BASE / g.ids.length) + 'fr';
+    }).join(' ');
+    var groups = effective.map(function(g){
+      return g.type === 'big' ? { big:g.id } : { stack:g.ids };
+    });
+    return { ratio:ratio, groups:groups };
+  });
+}
+
+function exportJSON(){
+  return JSON.stringify({ videos: state.videos, featured: buildFeatured() }, null, 2);
+}
+
+document.getElementById('downloadBtn').onclick = function(){
+  var blob = new Blob([exportJSON()], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'portfolio-data.json';
+  a.click();
+  toast('Arquivo baixado — agora suba ele no GitHub');
+};
+document.getElementById('copyBtn').onclick = function(){
+  navigator.clipboard.writeText(exportJSON()).then(function(){
+    toast('JSON copiado');
+  }).catch(function(){
+    toast('Não consegui copiar automaticamente — use "Baixar arquivo" em vez disso');
+  });
+};
+</script>
+</body>
+</html>

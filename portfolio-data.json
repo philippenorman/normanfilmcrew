@@ -1,0 +1,52 @@
+{
+  "videos": [
+    {"id":"PoIyUHdw2wk", "title":"Legítima Defesa", "artist":"Eduardo Costa", "cat":"DVD", "tag":"DVD Eduardo Costa do Velho Testamento"},
+    {"id":"zvOIlyzB_Y0", "title":"Bye Bye Amor", "artist":"Malu Pacheco, Duda Paiva", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"N7HpkgmiHaw", "title":"Meu Erro", "artist":"Gabi Barbosa", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"7g_qtzq3lt8", "title":"Alvejante", "artist":"Willian e Wesley feat. Jéssica Rodrigues", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"epxqKtutFFY", "title":"Na Fazenda II — 100% Rural", "artist":"Eduardo Costa", "cat":"DVD", "tag":"DVD de carreira"},
+    {"id":"9vIr9JdMGnw", "title":"Ela Me Largou", "artist":"Marcelinho de Lima feat. Humberto e Ronaldo", "cat":"DVD", "tag":"DVD de carreira"},
+    {"id":"zOEMJciwP8w", "title":"Sapatilha 37", "artist":"Chama Chuva", "cat":"Videoclipe", "tag":"Videoclipe · DVD Chama Que Vira Forró"},
+    {"id":"MY9jM-NMuVM", "title":"Hoje à Noite", "artist":"Jéssica Rodrigues feat. Ju Marques", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"fGbV29cQII4", "title":"Seu Amor", "artist":"Duda Paiva feat. Melody", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"-t3O5qBF0So", "title":"Sertanejo de Alma Caipira", "artist":"Belote Sertanejo feat. Sérgio Reis", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"XzOOHsKjBu4", "title":"Madrugadas no Bico", "artist":"Relber e Allan", "cat":"DVD", "tag":"Ao vivo"},
+    {"id":"qshptDSg3lw", "title":"Você Foi Só +1", "artist":"Duda Paiva", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"eLf5YT4RecI", "title":"Você Vai Sentir Saudade / Ela Não Está Aqui", "artist":"Marcelinho de Lima", "cat":"DVD", "tag":"Ao vivo"},
+    {"id":"54je1lS8edA", "title":"Hater ou Fã", "artist":"Duda Paiva", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"4k26KDI9Vv4", "title":"Me Ajuda a Te Esquecer", "artist":"Eduardo Costa", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"-LANmLKbv9c", "title":"Sandrinha Pole Dance", "artist":"Marcelinho de Lima", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"bDaMzqaxJEw", "title":"Só Quis Brincar", "artist":"Bruna Lipiani", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"M0QaP5CXLz4", "title":"Coração Bandido", "artist":"Eduardo Costa", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"VvqhcczCwvw", "title":"Um Anjo / Toque de Mágica / O Amor Não Deixa", "artist":"Diogo e Hernani", "cat":"Direção", "tag":"Direção de DVD — Viva Agora Ep.2"},
+    {"id":"PFldYit9tFY", "title":"Stories (Rolê dos Meninos)", "artist":"Beto e Breno", "cat":"Direção", "tag":"Direção de DVD"},
+    {"id":"LpvZ1uqwOYA", "title":"Pense em Mim", "artist":"Léo Magalhães", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"xu0CVgF6cj8", "title":"Um Novo Cara", "artist":"Eduardo Costa", "cat":"Videoclipe", "tag":"Videoclipe"},
+    {"id":"WXrrQhzD4gI", "title":"Duvido Que Tem Coração", "artist":"Bruna Lipiani feat. Rick e Nogueira", "cat":"Direção", "tag":"Direção de clipe"},
+    {"id":"M77PGw4N9VA", "title":"Vontade Dividida", "artist":"Eduardo Costa & Ralf", "cat":"Direção", "tag":"Direção de projeto — Mitos"},
+    {"id":"VhYDubTlNmg", "title":"A Saudade É Uma Estrada Longa", "artist":"Eduardo Costa", "cat":"Direção", "tag":"Direção de DVD — Pantanal"},
+    {"id":"BfQVpET1UyE", "title":"Eu Sem Você Não Dá", "artist":"César Menotti & Fabiano feat. Ana Castela", "cat":"Fotografia", "tag":"Fotografia · dir. Alex Passos"},
+    {"id":"-llabWJioEQ", "title":"Estrelas no Quintal", "artist":"Diogo e Hernani", "cat":"Fotografia", "tag":"Fotografia · dir. Paula Mordente"},
+    {"id":"7ZE4OzUesQk", "title":"Mentes Tão Bem", "artist":"Icíar Díaz", "cat":"Direção", "tag":"Direção"},
+    {"id":"7G_Q16hmTHY", "title":"Doida pra Voltar", "artist":"Zannynho & Eduardo Costa", "cat":"Videoclipe", "tag":"Videoclipe"}
+  ],
+  "featured": [
+    { "ratio":"2fr 1fr", "groups":[
+      {"big":"PoIyUHdw2wk"},
+      {"stack":["zvOIlyzB_Y0", "7g_qtzq3lt8"]}
+    ] },
+    { "ratio":"1fr 2fr 1fr", "groups":[
+      {"stack":["9vIr9JdMGnw", "zOEMJciwP8w"]},
+      {"big":"epxqKtutFFY"},
+      {"stack":["N7HpkgmiHaw", "MY9jM-NMuVM"]}
+    ] },
+    { "ratio":"1fr 3fr", "groups":[
+      {"stack":["qshptDSg3lw", "M0QaP5CXLz4", "9vIr9JdMGnw"]},
+      {"big":"-t3O5qBF0So"}
+    ] },
+    { "ratio":"3fr 1fr", "groups":[
+      {"big":"LpvZ1uqwOYA"},
+      {"stack":["4k26KDI9Vv4", "-LANmLKbv9c", "bDaMzqaxJEw"]}
+    ] }
+  ]
+}
