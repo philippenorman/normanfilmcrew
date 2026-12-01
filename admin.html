@@ -25,6 +25,13 @@
     text-decoration:none;margin-bottom:12px;border:1px solid var(--line);padding:7px 12px;border-radius:7px;
   }
   .back-link:hover{color:var(--text)!important;border-color:var(--accent)}
+  .undo-btn{
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-faint);
+    background:none;border:1px solid var(--line);padding:7px 12px;border-radius:7px;cursor:pointer;
+    margin-left:8px;font-family:inherit;
+  }
+  .undo-btn:hover:not(:disabled){color:var(--text);border-color:var(--accent)}
+  .undo-btn:disabled{opacity:.35;cursor:default}
 
   .wrap{padding:20px}
 
@@ -125,6 +132,7 @@
 
 <header>
   <a href="/" class="back-link">← Voltar ao site</a>
+  <button class="undo-btn" id="undoBtn" title="Desfazer (Ctrl/Cmd+Z)" disabled>↶ Desfazer</button>
   <h1>Editor visual do Portfólio</h1>
   <p>Arraste os vídeos do catálogo (lá embaixo) para os espaços grandes ou pequenos. Para trocar um vídeo que já está num espaço, arraste outro por cima. Para mover de lugar, arraste o próprio vídeo já encaixado para outro espaço.</p>
   <ol>
@@ -208,6 +216,33 @@ function init(data){
   renderCatalog();
 }
 
+// ---------- undo (Ctrl/Cmd+Z) ----------
+// every action that changes state calls pushHistory() right before mutating,
+// so undo just restores the snapshot taken before the last change.
+var undoStack = [];
+function pushHistory(){
+  undoStack.push(JSON.parse(JSON.stringify(state)));
+  if (undoStack.length > 50) undoStack.shift();
+  document.getElementById('undoBtn').disabled = false;
+}
+function undo(){
+  if (!undoStack.length) return;
+  state = undoStack.pop();
+  renderRows();
+  renderCatalog();
+  document.getElementById('undoBtn').disabled = undoStack.length === 0;
+  toast('Desfeito');
+}
+document.getElementById('undoBtn').onclick = undo;
+document.addEventListener('keydown', function(e){
+  var tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z'){
+    e.preventDefault();
+    undo();
+  }
+});
+
 fetch('portfolio-data.json', {cache:'no-store'}).then(function(r){
   if (!r.ok) throw 0; return r.json();
 }).then(function(d){
@@ -232,6 +267,7 @@ function renderToolbar(){
     b.className = 'tpl-btn';
     b.textContent = '+ ' + tpl.label;
     b.onclick = function(){
+      pushHistory();
       state.rows.push({ groups: tpl.groups.map(function(g){
         return g.type === 'big' ? {type:'big', videoId:null} : {type:'stack', slots: new Array(g.n).fill(null)};
       }) });
@@ -272,13 +308,13 @@ function renderRows(){
       '<button data-a="down" title="Mover para baixo">↓</button>' +
       '<button data-a="del" title="Excluir linha">✕</button>';
     actions.querySelector('[data-a=up]').onclick = function(){
-      if (rIdx>0){ var t=state.rows[rIdx-1]; state.rows[rIdx-1]=state.rows[rIdx]; state.rows[rIdx]=t; renderRows(); }
+      if (rIdx>0){ pushHistory(); var t=state.rows[rIdx-1]; state.rows[rIdx-1]=state.rows[rIdx]; state.rows[rIdx]=t; renderRows(); }
     };
     actions.querySelector('[data-a=down]').onclick = function(){
-      if (rIdx<state.rows.length-1){ var t=state.rows[rIdx+1]; state.rows[rIdx+1]=state.rows[rIdx]; state.rows[rIdx]=t; renderRows(); }
+      if (rIdx<state.rows.length-1){ pushHistory(); var t=state.rows[rIdx+1]; state.rows[rIdx+1]=state.rows[rIdx]; state.rows[rIdx]=t; renderRows(); }
     };
     actions.querySelector('[data-a=del]').onclick = function(){
-      if (confirm('Excluir esta linha inteira?')){ state.rows.splice(rIdx,1); renderRows(); }
+      if (confirm('Excluir esta linha inteira?')){ pushHistory(); state.rows.splice(rIdx,1); renderRows(); }
     };
     head.appendChild(actions);
     card.appendChild(head);
@@ -301,17 +337,17 @@ function renderRows(){
         tools.className = 'group-tools';
         var addBtn = document.createElement('button');
         addBtn.textContent = '+ espaço';
-        addBtn.onclick = function(){ g.slots.push(null); renderRows(); };
+        addBtn.onclick = function(){ pushHistory(); g.slots.push(null); renderRows(); };
         tools.appendChild(addBtn);
         if (g.slots.length > 1){
           var rmBtn = document.createElement('button');
           rmBtn.textContent = '− espaço';
-          rmBtn.onclick = function(){ g.slots.pop(); renderRows(); };
+          rmBtn.onclick = function(){ pushHistory(); g.slots.pop(); renderRows(); };
           tools.appendChild(rmBtn);
         }
         var delGroupBtn = document.createElement('button');
         delGroupBtn.textContent = '✕ pilha';
-        delGroupBtn.onclick = function(){ row.groups.splice(gIdx,1); renderRows(); };
+        delGroupBtn.onclick = function(){ pushHistory(); row.groups.splice(gIdx,1); renderRows(); };
         tools.appendChild(delGroupBtn);
         gEl.appendChild(tools);
       }
@@ -336,6 +372,7 @@ function makeSlot(videoId, rIdx, gIdx, sIdx){
       '<button class="clear" title="Esvaziar">✕</button>';
     slot.querySelector('.clear').onclick = function(e){
       e.stopPropagation();
+      pushHistory();
       setSlot(rIdx, gIdx, sIdx, null);
     };
     slot.addEventListener('dragstart', function(e){
@@ -353,8 +390,10 @@ function makeSlot(videoId, rIdx, gIdx, sIdx){
     var data;
     try { data = JSON.parse(e.dataTransfer.getData('text/plain')); } catch(err){ return; }
     if (data.from === 'catalog'){
+      pushHistory();
       setSlot(rIdx, gIdx, sIdx, data.videoId);
     } else if (data.from === 'slot'){
+      pushHistory();
       // swap the two slots' contents
       var a = getSlotValue(rIdx, gIdx, sIdx);
       setSlot(rIdx, gIdx, sIdx, data.videoId);
@@ -393,6 +432,7 @@ function renderCatalog(){
     card.querySelector('.del').onclick = function(e){
       e.stopPropagation();
       if (!confirm('Remover "' + v.title + '" do catálogo? Isso também tira ele de qualquer espaço onde estiver.')) return;
+      pushHistory();
       state.videos = state.videos.filter(function(x){ return x.id !== v.id; });
       state.rows.forEach(function(row){
         row.groups.forEach(function(g){
@@ -430,6 +470,7 @@ document.getElementById('confirmAdd').onclick = function(){
   var cat = document.getElementById('f_cat').value;
   if (!id){ alert('Não consegui identificar o ID do vídeo nesse link.'); return; }
   if (!title){ alert('Coloque um título.'); return; }
+  pushHistory();
   state.videos.unshift({ id:id, title:title, artist:artist || '—', cat:cat, tag:cat });
   renderCatalog();
   document.getElementById('addModalBg').classList.remove('show');
