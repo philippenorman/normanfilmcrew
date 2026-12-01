@@ -263,8 +263,22 @@
   }
   .pf-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;z-index:2}
   .pf-cell.show{opacity:1}
-  .pf-cell img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s ease;filter:grayscale(0.15) contrast(1.05) brightness(0.9)}
-  .pf-cell:hover img{transform:scale(1.045)}
+  /* the capa never gets cropped: a blurred, scaled-up copy of the same thumbnail fills the
+     frame behind it (pf-bg), and the real thumbnail sits on top always fully visible via
+     object-fit:contain (pf-fg) — so a frame shape that doesn't match the thumbnail's own
+     ratio pads around it instead of cutting any of it off */
+  .pf-bg{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+    transform:scale(1.18);filter:blur(22px) brightness(0.5) saturate(1.15) grayscale(0.1);
+    transition:transform .7s ease;
+  }
+  .pf-fg{
+    position:relative;width:100%;height:100%;object-fit:contain;display:block;
+    filter:contrast(1.05) brightness(0.97);
+    transition:transform .5s ease;
+  }
+  .pf-cell:hover .pf-bg{transform:scale(1.24)}
+  .pf-cell:hover .pf-fg{transform:scale(1.03)}
   .pf-cell::after{
     content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(0deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.38) 46%, rgba(0,0,0,0.04) 72%);
@@ -612,7 +626,8 @@
       var sizeClass = SIZE_PATTERN[i % SIZE_PATTERN.length];
       return '' +
         '<div class="pf-cell ' + sizeClass + '" tabindex="0" role="button" aria-label="Assistir: ' + esc(label) + '" data-id="' + v.id + '" data-title="' + esc(label) + '" style="--pf-ring:' + ring + '">' +
-          '<img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy">' +
+          '<img class="pf-bg" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" aria-hidden="true" loading="lazy">' +
+          '<img class="pf-fg" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy">' +
           '<span class="pf-play" aria-hidden="true">' + PLAY_SVG + '</span>' +
           '<div class="pf-info">' +
             '<span class="pf-index">' + idx + ' / ' + esc(v.cat.toUpperCase()) + '</span>' +
