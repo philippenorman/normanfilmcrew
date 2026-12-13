@@ -616,7 +616,12 @@
 (function(){
   var v=document.querySelector('.hero-video'); if(!v) return;
   var phone=window.matchMedia('(hover:none) and (pointer:coarse)').matches;
-  if(phone){ var im=new Image(); im.alt=''; im.className='hero-video'; im.src='assets/hero-fallback.webp'; im.style.cssText='object-fit:cover;pointer-events:none'; v.parentNode.insertBefore(im,v); v.remove(); return; }
+  if(phone){
+    var im=new Image(); im.alt=''; im.className='hero-video'; im.src='assets/hero-fallback.webp'; im.style.cssText='object-fit:cover;pointer-events:none';
+    v.parentNode.insertBefore(im,v);
+    v.style.opacity='0'; v.style.transition='opacity .4s';
+    v.addEventListener('timeupdate',function(){ if(v.currentTime>0.3 && !v.paused){ v.style.opacity='1'; setTimeout(function(){ if(im.parentNode) im.remove(); },500); } });
+  }
   v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.playsInline=true; v.controls=false; v.removeAttribute('controls');
   function go(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
   go();
@@ -632,7 +637,6 @@
     v.parentNode.insertBefore(img,v); v.style.display='none'; try{v.pause();}catch(e){}
   }
   function check(){ if(!swapped && (v.paused || v.currentTime<0.05)) useFallback(); }
-  if(phone){ useFallback(); try{v.remove();}catch(e){} return; }
   setTimeout(check,1200); setTimeout(check,3000);
   // iOS Low Power Mode blocks autoplay until a gesture: start on the first touch/scroll/click
   ['touchstart','touchend','scroll','click','pointerdown'].forEach(function(ev){
@@ -1079,8 +1083,9 @@
       ctx.drawImage(grainCanvas, 0, 0, gw, gh, 0, 0, w, h);
       ctx.restore();
     }
-    function loop(){
-      drawFrame();
+    var lastT=0, phoneGrain=window.matchMedia('(hover:none) and (pointer:coarse)').matches;
+    function loop(t){
+      if(!phoneGrain || t-lastT>110){ lastT=t; drawFrame(); }
       if (!reduceMotion) requestAnimationFrame(loop);
     }
     if (reduceMotion) { drawFrame(); } else { loop(); }
