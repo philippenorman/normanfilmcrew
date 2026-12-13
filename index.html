@@ -97,7 +97,8 @@
   /* ---------- hero ---------- */
   .hero{position:relative;overflow:hidden;margin-inline:-16px;aspect-ratio:16/9;min-height:360px}
   .hero-media{position:absolute;inset:0;z-index:0;overflow:hidden;background:#141414}
-  .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .hero-video::-webkit-media-controls,.hero-video::-webkit-media-controls-start-playback-button,.hero-video::-webkit-media-controls-overlay-play-button,.hero-video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none;opacity:0}
+  .hero-video{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .hero-media canvas{position:absolute;inset:0;width:100%;height:100%;display:block;mix-blend-mode:overlay;opacity:0.35}
   .hero-vignette{
     position:absolute;inset:0;
@@ -464,7 +465,7 @@
 <main id="top">
   <section class="hero">
     <div class="hero-media" aria-hidden="true">
-      <video class="hero-video" src="assets/hero-video.mp4" autoplay muted loop playsinline></video>
+      <video class="hero-video" src="assets/hero-video.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
       <canvas id="heroCanvas"></canvas>
       <div class="hero-vignette"></div>
       <div class="hero-fade-top"></div>
@@ -611,6 +612,22 @@
   </div>
 </div>
 
+<script>
+(function(){
+  var v=document.querySelector('.hero-video'); if(!v) return;
+  v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.playsInline=true; v.controls=false; v.removeAttribute('controls');
+  function go(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  go();
+  v.addEventListener('loadedmetadata',go); v.addEventListener('canplay',go);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) go(); });
+  // iOS Low Power Mode blocks autoplay until a gesture: start on the first touch/scroll/click
+  ['touchstart','touchend','scroll','click','pointerdown'].forEach(function(ev){
+    var h=function(){ if(v.paused) go(); else { remove(); } };
+    function remove(){ ['touchstart','touchend','scroll','click','pointerdown'].forEach(function(e){ window.removeEventListener(e,h,true); }); }
+    window.addEventListener(ev,h,{capture:true,passive:true});
+  });
+})();
+</script>
 <script>
 (function(){
   var VIDEOS = [
