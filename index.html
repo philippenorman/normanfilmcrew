@@ -620,6 +620,17 @@
   go();
   v.addEventListener('loadedmetadata',go); v.addEventListener('canplay',go);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) go(); });
+  // if the browser refuses to autoplay (iOS Low Power Mode shows a native play button that can't be hidden),
+  // swap to an animated image of the same footage, which plays without any permission
+  var swapped=false;
+  function useFallback(){
+    if(swapped) return; swapped=true;
+    var img=new Image(); img.alt=''; img.className='hero-video'; img.src='assets/hero-fallback.webp';
+    img.style.cssText='object-fit:cover;pointer-events:none';
+    v.parentNode.insertBefore(img,v); v.style.display='none'; try{v.pause();}catch(e){}
+  }
+  function check(){ if(!swapped && (v.paused || v.currentTime<0.05)) useFallback(); }
+  setTimeout(check,1200); setTimeout(check,3000);
   // iOS Low Power Mode blocks autoplay until a gesture: start on the first touch/scroll/click
   ['touchstart','touchend','scroll','click','pointerdown'].forEach(function(ev){
     var h=function(){ if(v.paused) go(); else { remove(); } };
