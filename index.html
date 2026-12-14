@@ -619,7 +619,7 @@
   if(phone){
     // Phones (esp. iOS Low Power Mode) may refuse video autoplay and freeze animated images,
     // so the fallback is a JS-driven frame animation on a canvas; the real video fades in over it if it does play.
-    var cv=document.createElement('canvas'); cv.className='hero-video'; cv.style.pointerEvents='none';
+    var cv=document.createElement('canvas'); cv.className='hero-video'; cv.style.cssText='pointer-events:none;opacity:1;mix-blend-mode:normal;object-fit:cover';
     v.parentNode.insertBefore(cv,v);
     var cx=cv.getContext('2d'), FR=[], N=168, FPS=12, okN=0, t0=null, stopped=false;
     function pad(i){ return ('00'+i).slice(-3); }
