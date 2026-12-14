@@ -464,9 +464,8 @@
     .hero-video{will-change:transform;transform:translateZ(0)}
     .hero h1,.hero-sub{text-shadow:0 2px 8px rgba(0,0,0,0.6)}
     .hw{isolation:auto}
-    .hw.typing .hw-text::after{animation:none}
-    .hw:hover .hw-box{transform:none}
-    .hw:hover .hw-text{mix-blend-mode:normal}
+    .hw:hover .hw-box{transform:scaleY(0)}
+    .hw:hover .hw-text{mix-blend-mode:normal;color:inherit;text-shadow:inherit}
   }
 </style>
 
@@ -882,7 +881,7 @@
     var words = [
       {t:'Do'}, {t:'roteiro'}, {t:'aos'}, {t:'milhões', strong:true}, {t:'de'}, {t:'visualizações.'}
     ];
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (window.matchMedia('(hover:none) and (pointer:coarse)').matches);
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var hwEls = null;
 
     // sizes (or re-sizes) each word's reserved box from the CURRENT computed font —
