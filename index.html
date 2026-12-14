@@ -96,7 +96,7 @@
 
   /* ---------- hero ---------- */
   .hero{position:relative;overflow:hidden;margin-inline:-16px;aspect-ratio:16/9;min-height:360px}
-  .hero-media{position:absolute;inset:0;z-index:0;overflow:hidden;background:#141414}
+  .hero-media{position:absolute;inset:0;z-index:0;overflow:hidden;background:#141414 url(assets/hero-poster.jpg) center/cover no-repeat}
   .hero-video::-webkit-media-controls,.hero-video::-webkit-media-controls-start-playback-button,.hero-video::-webkit-media-controls-overlay-play-button,.hero-video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none;opacity:0}
   .hero-video{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .hero-media canvas{position:absolute;inset:0;width:100%;height:100%;display:block;mix-blend-mode:overlay;opacity:0.35}
@@ -624,35 +624,11 @@
 (function(){
   var v=document.querySelector('.hero-video'); if(!v) return;
   var phone=window.matchMedia('(hover:none) and (pointer:coarse)').matches;
-  if(phone){
-    // Phones (esp. iOS Low Power Mode) may refuse video autoplay and freeze animated images,
-    // so the fallback is a JS-driven frame animation on a canvas; the real video fades in over it if it does play.
-    var cv=document.createElement('canvas'); cv.className='hero-video'; cv.style.cssText='pointer-events:none;opacity:1;mix-blend-mode:normal;object-fit:cover';
-    v.parentNode.insertBefore(cv,v);
-    var cx=cv.getContext('2d'), COLS=7, ROWS=10, N=70, FPS=10, t0=null, stopped=false, lastFi=-1, sprite=null, fw=0, fh=0;
-    // one single sprite-sheet request (all frames) instead of dozens of requests: no stalls on slow mobile networks
-    var sp=new Image();
-    sp.onload=function(){ sprite=sp; fw=sp.naturalWidth/COLS; fh=sp.naturalHeight/ROWS; };
-    sp.src='assets/hero-sprite.jpg';
-    function draw(ts){
-      if(stopped) return;
-      if(sprite){
-        if(t0===null) t0=ts;
-        var fi=Math.floor((ts-t0)/1000*FPS)%N;
-        if(fi!==lastFi){
-          lastFi=fi;
-          var W=cv.clientWidth, H=cv.clientHeight;
-          if(cv.width!==W){ cv.width=W; cv.height=H; }
-          var r=Math.max(W/fw, H/fh), w=fw*r, h=fh*r;
-          cx.drawImage(sprite,(fi%COLS)*fw,Math.floor(fi/COLS)*fh,fw,fh,(W-w)/2,(H-h)/2,w,h);
-        }
-      }
-      requestAnimationFrame(draw);
-    }
-    requestAnimationFrame(draw);
-    v.style.opacity='0'; v.style.transition='opacity .4s';
-    v.addEventListener('timeupdate',function(){ if(v.currentTime>0.3 && !v.paused){ v.style.opacity='1'; setTimeout(function(){ stopped=true; if(cv.parentNode) cv.remove(); },500); } });
-  }
+  // Real <video> on every device. A poster image sits behind it; the video fades in only once it is truly playing,
+  // so iOS's native play button (Low Power Mode) is never visible. Low Power Mode needs one touch to start playback.
+  v.style.opacity='0'; v.style.transition='opacity .5s';
+  v.addEventListener('playing',function(){ v.style.opacity='1'; });
+
   v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.playsInline=true; v.controls=false; v.removeAttribute('controls');
   function go(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
   go();
@@ -660,15 +636,6 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) go(); });
   // if the browser refuses to autoplay (iOS Low Power Mode shows a native play button that can't be hidden),
   // swap to an animated image of the same footage, which plays without any permission
-  var swapped=false;
-  function useFallback(){
-    if(swapped) return; swapped=true;
-    var img=new Image(); img.alt=''; img.className='hero-video'; img.src='assets/hero-frames/f001.jpg';
-    img.style.cssText='object-fit:cover;pointer-events:none';
-    v.parentNode.insertBefore(img,v); v.style.display='none'; try{v.pause();}catch(e){}
-  }
-  function check(){ if(!swapped && (v.paused || v.currentTime<0.05)) useFallback(); }
-  setTimeout(check,1200); setTimeout(check,3000);
   // iOS Low Power Mode blocks autoplay until a gesture: start on the first touch/scroll/click
   ['touchstart','touchend','scroll','click','pointerdown'].forEach(function(ev){
     var h=function(){ if(v.paused) go(); else { remove(); } };
