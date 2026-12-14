@@ -629,26 +629,23 @@
     // so the fallback is a JS-driven frame animation on a canvas; the real video fades in over it if it does play.
     var cv=document.createElement('canvas'); cv.className='hero-video'; cv.style.cssText='pointer-events:none;opacity:1;mix-blend-mode:normal;object-fit:cover';
     v.parentNode.insertBefore(cv,v);
-    var cx=cv.getContext('2d'), FR=[], N=70, FPS=10, okN=0, t0=null, stopped=false, lastFi=-1;
-    function pad(i){ return ('00'+i).slice(-3); }
-    (function load(i){
-      if(i>N) return;
-      var im=new Image();
-      im.onload=function(){ FR[i-1]=im; okN=i; load(i+1); };
-      im.onerror=function(){ N=i-1; };
-      im.src='assets/hero-frames/f'+pad(i)+'.jpg';
-    })(1);
+    var cx=cv.getContext('2d'), COLS=7, ROWS=10, N=70, FPS=10, t0=null, stopped=false, lastFi=-1, sprite=null, fw=0, fh=0;
+    // one single sprite-sheet request (all frames) instead of dozens of requests: no stalls on slow mobile networks
+    var sp=new Image();
+    sp.onload=function(){ sprite=sp; fw=sp.naturalWidth/COLS; fh=sp.naturalHeight/ROWS; };
+    sp.src='assets/hero-sprite.jpg';
     function draw(ts){
       if(stopped) return;
-      if(t0===null) t0=ts;
-      if(okN>0){
-        var fi=Math.floor((ts-t0)/1000*FPS)%okN;
-        if(fi===lastFi){ requestAnimationFrame(draw); return; }
-        lastFi=fi; var im=FR[fi];
-        var W=cv.clientWidth, H=cv.clientHeight, dpr=1;
-        if(cv.width!==Math.round(W*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
-        var r=Math.max(cv.width/im.naturalWidth, cv.height/im.naturalHeight), w=im.naturalWidth*r, h=im.naturalHeight*r;
-        cx.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h);
+      if(sprite){
+        if(t0===null) t0=ts;
+        var fi=Math.floor((ts-t0)/1000*FPS)%N;
+        if(fi!==lastFi){
+          lastFi=fi;
+          var W=cv.clientWidth, H=cv.clientHeight;
+          if(cv.width!==W){ cv.width=W; cv.height=H; }
+          var r=Math.max(W/fw, H/fh), w=fw*r, h=fh*r;
+          cx.drawImage(sprite,(fi%COLS)*fw,Math.floor(fi/COLS)*fh,fw,fh,(W-w)/2,(H-h)/2,w,h);
+        }
       }
       requestAnimationFrame(draw);
     }
