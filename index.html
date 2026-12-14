@@ -457,6 +457,8 @@
     .hero h1{font-size:clamp(28px,6vw,40px)}
   }
   @media (hover:none){
+    .hero-vignette{backdrop-filter:none;-webkit-backdrop-filter:none;background:radial-gradient(ellipse 62% 58% at 50% 40%, transparent 40%, rgba(0,0,0,0.45) 100%)}
+    .hero-media canvas#heroCanvas{display:none}
     .hw:hover .hw-box{transform:none}
     .hw:hover .hw-text{mix-blend-mode:normal}
   }
@@ -621,7 +623,7 @@
     // so the fallback is a JS-driven frame animation on a canvas; the real video fades in over it if it does play.
     var cv=document.createElement('canvas'); cv.className='hero-video'; cv.style.cssText='pointer-events:none;opacity:1;mix-blend-mode:normal;object-fit:cover';
     v.parentNode.insertBefore(cv,v);
-    var cx=cv.getContext('2d'), FR=[], N=168, FPS=12, okN=0, t0=null, stopped=false;
+    var cx=cv.getContext('2d'), FR=[], N=70, FPS=10, okN=0, t0=null, stopped=false;
     function pad(i){ return ('00'+i).slice(-3); }
     (function load(i){
       if(i>N) return;
@@ -1109,7 +1111,7 @@
     }
     var lastT=0, phoneGrain=window.matchMedia('(hover:none) and (pointer:coarse)').matches;
     function loop(t){
-      if(!phoneGrain || t-lastT>110){ lastT=t; drawFrame(); }
+      if(!phoneGrain){ drawFrame(); }
       if (!reduceMotion) requestAnimationFrame(loop);
     }
     if (reduceMotion) { drawFrame(); } else { loop(); }
