@@ -617,10 +617,34 @@
   var v=document.querySelector('.hero-video'); if(!v) return;
   var phone=window.matchMedia('(hover:none) and (pointer:coarse)').matches;
   if(phone){
-    var im=new Image(); im.alt=''; im.className='hero-video'; im.src='assets/hero-fallback.webp'; im.style.cssText='object-fit:cover;pointer-events:none';
-    v.parentNode.insertBefore(im,v);
+    // Phones (esp. iOS Low Power Mode) may refuse video autoplay and freeze animated images,
+    // so the fallback is a JS-driven frame animation on a canvas; the real video fades in over it if it does play.
+    var cv=document.createElement('canvas'); cv.className='hero-video'; cv.style.pointerEvents='none';
+    v.parentNode.insertBefore(cv,v);
+    var cx=cv.getContext('2d'), FR=[], N=168, FPS=12, okN=0, t0=null, stopped=false;
+    function pad(i){ return ('00'+i).slice(-3); }
+    (function load(i){
+      if(i>N) return;
+      var im=new Image();
+      im.onload=function(){ FR[i-1]=im; okN=i; load(i+1); };
+      im.onerror=function(){ N=i-1; };
+      im.src='assets/hero-frames/f'+pad(i)+'.jpg';
+    })(1);
+    function draw(ts){
+      if(stopped) return;
+      if(t0===null) t0=ts;
+      if(okN>0){
+        var im=FR[Math.floor((ts-t0)/1000*FPS)%okN];
+        var W=cv.clientWidth, H=cv.clientHeight, dpr=Math.min(window.devicePixelRatio||1,2);
+        if(cv.width!==Math.round(W*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+        var r=Math.max(cv.width/im.naturalWidth, cv.height/im.naturalHeight), w=im.naturalWidth*r, h=im.naturalHeight*r;
+        cx.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h);
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
     v.style.opacity='0'; v.style.transition='opacity .4s';
-    v.addEventListener('timeupdate',function(){ if(v.currentTime>0.3 && !v.paused){ v.style.opacity='1'; setTimeout(function(){ if(im.parentNode) im.remove(); },500); } });
+    v.addEventListener('timeupdate',function(){ if(v.currentTime>0.3 && !v.paused){ v.style.opacity='1'; setTimeout(function(){ stopped=true; if(cv.parentNode) cv.remove(); },500); } });
   }
   v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.playsInline=true; v.controls=false; v.removeAttribute('controls');
   function go(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
@@ -632,7 +656,7 @@
   var swapped=false;
   function useFallback(){
     if(swapped) return; swapped=true;
-    var img=new Image(); img.alt=''; img.className='hero-video'; img.src='assets/hero-fallback.webp';
+    var img=new Image(); img.alt=''; img.className='hero-video'; img.src='assets/hero-frames/f001.jpg';
     img.style.cssText='object-fit:cover;pointer-events:none';
     v.parentNode.insertBefore(img,v); v.style.display='none'; try{v.pause();}catch(e){}
   }
