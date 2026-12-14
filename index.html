@@ -457,6 +457,8 @@
     .hero h1{font-size:clamp(28px,6vw,40px)}
   }
   @media (hover:none){
+    .hero-marquee.mq-css{animation:mqScroll 40s linear infinite;will-change:transform}
+    @keyframes mqScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
     .hero-vignette{backdrop-filter:none;-webkit-backdrop-filter:none;background:radial-gradient(ellipse 62% 58% at 50% 40%, transparent 40%, rgba(0,0,0,0.45) 100%)}
     .hero-media canvas#heroCanvas{display:none}
     .hero-video{will-change:transform;transform:translateZ(0)}
@@ -895,12 +897,13 @@
       if (p >= 0.98) revealBelow();
     }
 
+    var lastApplied=-1, lastW=0;
     (function loop(){
       // reduced motion: snap straight to the scroll target (no slide/scrub), the text opacity fade still runs —
       // a plain fade isn't the kind of motion that setting asks to avoid
       currentP = reduceMotion ? targetP : currentP + (targetP - currentP) * 0.045;
       if (Math.abs(targetP - currentP) < 0.0005) currentP = targetP;
-      apply(currentP);
+      if(currentP!==lastApplied || window.innerWidth!==lastW){ lastApplied=currentP; lastW=window.innerWidth; apply(currentP); }
       requestAnimationFrame(loop);
     })();
 
@@ -915,7 +918,7 @@
     var words = [
       {t:'Do'}, {t:'roteiro'}, {t:'aos'}, {t:'milhões', strong:true}, {t:'de'}, {t:'visualizações.'}
     ];
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (window.matchMedia('(hover:none) and (pointer:coarse)').matches);
     var hwEls = null;
 
     // sizes (or re-sizes) each word's reserved box from the CURRENT computed font —
@@ -1038,6 +1041,7 @@
     var track = document.getElementById('heroMarquee');
     if (!wrap || !track) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(hover:none) and (pointer:coarse)').matches) { track.classList.add('mq-css'); return; }
 
     var pos = 0;
     var speed = 0;
